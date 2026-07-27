@@ -1,9 +1,10 @@
 # app.py
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 import json
 import os
 import threading
 from datetime import datetime
+
 
 app = Flask(__name__)
 
@@ -70,12 +71,18 @@ def validate_course_payload(payload, require_all=True):
         return False, 'Invalid status. Must be one of: Not Started, In Progress, Completed'
     return True, ''
 
-@app.route('/courses', methods=['GET'])
+@app.route('/api/courses', methods=['GET'])
 def get_courses():
     data = load_data()
     return jsonify(data), 200
 
-@app.route('/courses/<int:course_id>', methods=['GET'])
+@app.route('/courses', methods=['GET'])
+def show_courses():
+    courses = load_data()
+    #return render_template('courses.html', courses=data), 200
+    return render_template('courses.html', data=jsonify(courses)), 200
+
+@app.route('/api/courses/<int:course_id>', methods=['GET'])
 def get_course(course_id):
     data = load_data()
     course = next((c for c in data if c.get('id') == course_id), None)
@@ -83,7 +90,7 @@ def get_course(course_id):
         return jsonify({'error': 'Course not found'}), 404
     return jsonify(course), 200
 
-@app.route('/courses', methods=['POST'])
+@app.route('/api/courses', methods=['POST'])
 def create_course():
     payload = request.get_json(force=True) or {}
     valid, msg = validate_course_payload(payload, require_all=True)
@@ -103,7 +110,7 @@ def create_course():
     save_data(data)
     return jsonify(course), 201
 
-@app.route('/courses/<int:course_id>', methods=['PATCH'])
+@app.route('/api/courses/<int:course_id>', methods=['PATCH'])
 def update_course(course_id):
     payload = request.get_json(force=True) or {}
     if not isinstance(payload, dict) or not payload:
@@ -141,7 +148,7 @@ def update_course(course_id):
     save_data(data)
     return jsonify(course), 200
 
-@app.route('/courses/<int:course_id>', methods=['DELETE'])
+@app.route('/api/courses/<int:course_id>', methods=['DELETE'])
 def delete_course(course_id):
     data = load_data()
     idx = next((i for i, c in enumerate(data) if c.get('id') == course_id), None)

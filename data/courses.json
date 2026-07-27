@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": 1,
+    "name": "Python Basics",
+    "description": "Learn Python fundamentals",
+    "target_date": "2025-12-31",
+    "status": "Completed"
+  },
+  {
+    "id": 2,
+    "name": "JavaScript",
+    "description": "New ES6 tutorial",
+    "target_date": "2026-09-30",
+    "status": "In Progress"
+  }
+]
